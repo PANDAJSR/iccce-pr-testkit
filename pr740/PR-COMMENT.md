@@ -6,8 +6,8 @@
 
 为了降低这个 PR 的验证成本，我准备了一个独立测试包，只包含本 PR 和配套 ENBX 插件，没有混入其他未合并 PR：
 
-- 下载：<RELEASE_URL>
-- 清单：<CHECKLIST_URL>
+- 下载：https://github.com/PANDAJSR/iccce-pr-testkit/releases/tag/pr740-db17bfa2
+- 清单：https://github.com/PANDAJSR/iccce-pr-testkit/blob/main/pr740/CHECKLIST.md
 - 摘要：自包含 x64，解压双击即可；不需要 .NET，不需要希沃账号；附 64 KB 精简课件。
 
 最短路径是清单 A–D 组（约 10 分钟）：
@@ -29,7 +29,6 @@
 
 ---
 
-## 发布后需要替换
+## 发布后
 
-- `<RELEASE_URL>`：测试包 Release 地址。
-- `<CHECKLIST_URL>`：`pr740/CHECKLIST.md` 的 GitHub 地址。
+链接已替换为 `pr740-db17bfa2` 的实际地址。PR head 更新后需要重新触发 `Build PR testkit` workflow，并更新这里的 tag。
