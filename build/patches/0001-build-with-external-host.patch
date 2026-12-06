@@ -52,3 +52,20 @@ index 56d002f..09ffa8f 100644
      const projectXml = fs.readFileSync(pluginProject, 'utf8');
      const framework = projectXml.match(/<TargetFramework>([^<]+)<\/TargetFramework>/)?.[1];
      if (!framework) throw new Error('Plugin TargetFramework not found.');
+diff --git a/tests/Annotation/Annotation.csproj b/tests/Annotation/Annotation.csproj
+index 384dfba..ef1c9d7 100644
+--- a/tests/Annotation/Annotation.csproj
++++ b/tests/Annotation/Annotation.csproj
+@@ -5,9 +5,11 @@
+     <UseWPF>true</UseWPF>
+     <ImplicitUsings>enable</ImplicitUsings>
+     <Nullable>enable</Nullable>
++    <IccCeRoot Condition="'$(IccCeRoot)' == ''">$(ICC_CE_PATH)</IccCeRoot>
++    <IccCeRoot Condition="'$(IccCeRoot)' == ''">../../../iccce</IccCeRoot>
+   </PropertyGroup>
+   <ItemGroup>
+     <ProjectReference Include="../../ICC.CE.ENBX.csproj" />
+-    <ProjectReference Include="../../../iccce/InkCanvas.PluginSdk/InkCanvas.PluginSdk.csproj" />
++    <ProjectReference Include="$(IccCeRoot)/InkCanvas.PluginSdk/InkCanvas.PluginSdk.csproj" />
+   </ItemGroup>
+ </Project>
