@@ -4,7 +4,7 @@
 - 宿主提交: `db17bfa25014a75655765f1a0c0e214c97f25759`
 - 插件提交: `356022548abe69d599454efea6a7d6ffa9094f73` + 构建路径补丁
 - WebEasiNote: `13b565838c03fcb478900a5f642632782f03ae96`
-- 下载: Release `pr740-db17bfa2`
+- 下载: [Release `pr740-db17bfa2`](https://github.com/PANDAJSR/iccce-pr-testkit/releases/tag/pr740-db17bfa2)
 - SHA256: 以 Release 附带的 `SHA256SUMS.txt` 为准
 
 ## 包里有什么
