@@ -49,3 +49,4 @@ $sumPath = Join-Path (Split-Path -Parent $zipPath) 'SHA256SUMS.txt'
 "$hash *$zipName" | Set-Content -LiteralPath $sumPath -Encoding ascii
 Write-Host "SHA256=$hash"
 Write-Host "SUMS=$sumPath"
+exit 0
