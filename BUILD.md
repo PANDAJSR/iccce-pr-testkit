@@ -6,7 +6,7 @@
 
 | 仓库 | 提交 | 说明 |
 | --- | --- | --- |
-| `InkCanvasForClass/community` | `db17bfa2` | PR #740 head，包含 #737 的前置生命周期接口 |
+| `InkCanvasForClass/community` | `db17bfa2` | PR #740 head，基于已包含 #737 生命周期接口的 net10 |
 | `PANDAJSR/ICC-CE-ENBX` | `3560225` | 配套 ENBX 插件 |
 | `PANDAJSR/WebEasiNote` | `13b5658` | ENBX Web 播放器 |
 
