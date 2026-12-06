@@ -95,6 +95,5 @@ PASS: real WebView2 + plugin entry: ink/history/freeze, rectangular highlighter,
 - 为减少干扰，测试包没有集成 #716、#731、#738、#747 等其他未合并 PR。
 - `bundle-info.json` 中的 `modified: true` 表示构建时工作区有生成文件或构建补丁。以本文件和提交号为准：
 
-  - 宿主：仅 `Ink Canvas/packages.lock.json` 被还原过程更新。
-  - 插件：应用了上面的构建路径补丁。
-  - WebEasiNote：构建时包含两个与批注无关的本地改动（主题布局测试），不影响本 PR 的批注链路。
+  - CI 发布包：宿主和 WebEasiNote 为干净提交；插件因应用上面的构建路径补丁显示 `modified: true`。
+  - 本地手工构建：如果复用已有工作区，宿主可能仅多出 `Ink Canvas/packages.lock.json` 的还原更新，WebEasiNote 可能带上与本 PR 无关的本地改动。要得到和 CI 一致的包，请使用上面的干净 checkout。
