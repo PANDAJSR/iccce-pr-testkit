@@ -1,0 +1,182 @@
+name: Build PR testkit
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag
+        required: true
+        default: pr740-db17bfa2
+      title:
+        description: Release title
+        required: true
+        default: PR #740 测试包（db17bfa2）
+      host_repo:
+        description: Host repository
+        required: true
+        default: PANDAJSR/iccce
+      host_ref:
+        description: Host commit
+        required: true
+        default: db17bfa25014a75655765f1a0c0e214c97f25759
+      plugin_repo:
+        description: Plugin repository
+        required: true
+        default: PANDAJSR/ICC-CE-ENBX
+      plugin_ref:
+        description: Plugin commit
+        required: true
+        default: 356022548abe69d599454efea6a7d6ffa9094f73
+      web_repo:
+        description: WebEasiNote repository
+        required: true
+        default: PANDAJSR/WebEasiNote
+      web_ref:
+        description: WebEasiNote commit
+        required: true
+        default: 13b565838c03fcb478900a5f642632782f03ae96
+      publish_release:
+        description: Create or update the GitHub Release
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pr-testkit-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout testkit
+        uses: actions/checkout@v4
+        with:
+          path: testkit
+          fetch-depth: 1
+
+      - name: Checkout host
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.host_repo }}
+          ref: ${{ inputs.host_ref }}
+          path: host
+          fetch-depth: 1
+
+      - name: Checkout plugin
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.plugin_repo }}
+          ref: ${{ inputs.plugin_ref }}
+          path: plugin
+          fetch-depth: 1
+
+      - name: Checkout WebEasiNote
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.web_repo }}
+          ref: ${{ inputs.web_ref }}
+          path: WebEasiNote
+          fetch-depth: 1
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Apply build patch
+        shell: pwsh
+        run: |
+          git -C plugin apply "$env:GITHUB_WORKSPACE/testkit/build/patches/0001-build-with-external-host.patch"
+          if ($LASTEXITCODE -ne 0) { throw "Failed to apply build patch" }
+
+      - name: Build WebEasiNote
+        shell: pwsh
+        run: |
+          pnpm --dir WebEasiNote install --frozen-lockfile
+          if ($LASTEXITCODE -ne 0) { throw "pnpm install failed" }
+          pnpm --dir WebEasiNote build
+          if ($LASTEXITCODE -ne 0) { throw "WebEasiNote build failed" }
+          if (-not (Test-Path WebEasiNote/dist/index.html)) { throw "WebEasiNote dist/index.html missing" }
+
+      - name: Build self-contained testkit
+        shell: pwsh
+        run: |
+          $hostPath = (Join-Path $env:GITHUB_WORKSPACE 'host').Replace('\', '/')
+          $webPath = (Join-Path $env:GITHUB_WORKSPACE 'WebEasiNote').Replace('\', '/')
+          @(
+            "ICC_CE_PATH=$hostPath",
+            "WEB_EASINOTE_PATH=$webPath",
+            'BUILD_CONFIGURATION=Release',
+            'HOST_ARGS=--show'
+          ) | Set-Content -LiteralPath plugin/.env -Encoding utf8
+          pnpm --dir plugin build:bundle win-x64
+          if ($LASTEXITCODE -ne 0) { throw "Bundle build failed" }
+
+      - name: Add testing notes and fixture
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem plugin/release/*.zip | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+          if (-not $zip) { throw "No bundle zip produced" }
+          $target = Join-Path $env:GITHUB_WORKSPACE "ICC-CE-ENBX-win-x64-${{ inputs.tag }}.zip"
+          Move-Item -LiteralPath $zip.FullName -Destination $target -Force
+          & "$env:GITHUB_WORKSPACE/testkit/build/add-testing-entries.ps1" `
+            -Zip $target `
+            -TestkitRoot "$env:GITHUB_WORKSPACE/testkit"
+          if ($LASTEXITCODE -ne 0) { throw "Failed to add testing entries" }
+
+      - name: Prepare release notes
+        shell: pwsh
+        run: |
+          $sumPath = Join-Path $env:GITHUB_WORKSPACE 'SHA256SUMS.txt'
+          $hash = (Get-Content $sumPath -Raw).Split(' ')[0]
+          $notes = Get-Content "$env:GITHUB_WORKSPACE/testkit/pr740/RELEASE-NOTES.md" -Raw
+          $notes += @"
+
+          ## 本次构建
+
+          - Workflow run: $env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID
+          - 宿主提交: ${{ inputs.host_ref }}
+          - 插件提交: ${{ inputs.plugin_ref }}
+          - WebEasiNote 提交: ${{ inputs.web_ref }}
+          - SHA256: $hash
+          "@
+          Set-Content -LiteralPath release-notes.md -Value $notes -Encoding utf8
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr-testkit-${{ inputs.tag }}
+          path: |
+            ICC-CE-ENBX-win-x64-${{ inputs.tag }}.zip
+            SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        if: ${{ inputs.publish_release }}
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          TITLE: ${{ inputs.title }}
+        run: |
+          $zip = "ICC-CE-ENBX-win-x64-$($env:TAG).zip"
+          gh release view $env:TAG --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $env:TAG $zip SHA256SUMS.txt --repo $env:GITHUB_REPOSITORY --clobber
+            if ($LASTEXITCODE -ne 0) { throw "Release upload failed" }
+            gh release edit $env:TAG --repo $env:GITHUB_REPOSITORY --title $env:TITLE --notes-file release-notes.md
+            if ($LASTEXITCODE -ne 0) { throw "Release edit failed" }
+          } else {
+            gh release create $env:TAG $zip SHA256SUMS.txt --repo $env:GITHUB_REPOSITORY --title $env:TITLE --notes-file release-notes.md --target main
+            if ($LASTEXITCODE -ne 0) { throw "Release create failed" }
+          }
