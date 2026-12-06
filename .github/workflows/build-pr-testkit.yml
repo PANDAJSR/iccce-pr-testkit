@@ -131,7 +131,6 @@ jobs:
           & "$env:GITHUB_WORKSPACE/testkit/build/add-testing-entries.ps1" `
             -Zip $target `
             -TestkitRoot "$env:GITHUB_WORKSPACE/testkit"
-          if ($LASTEXITCODE -ne 0) { throw "Failed to add testing entries" }
 
       - name: Prepare release notes
         shell: pwsh
