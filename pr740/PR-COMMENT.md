@@ -4,7 +4,7 @@
 
 ---
 
-为了降低这个 PR 的验证成本，我准备了一个独立测试包，只在本 PR head 上构建，没有额外叠加 #716/#731/#738/#747；PR 自带 #737 的前置生命周期提交。包内包含配套 ENBX 插件：
+为了降低这个 PR 的验证成本，我准备了一个独立测试包，只在本 PR head 上构建，没有额外叠加 #716/#731/#738/#747。PR 基于已包含 #737 生命周期接口的 net10，不重复携带 #737 提交。包内包含配套 ENBX 插件：
 
 - 下载：https://github.com/PANDAJSR/iccce-pr-testkit/releases/tag/pr740-db17bfa2
 - 清单：https://github.com/PANDAJSR/iccce-pr-testkit/blob/main/pr740/CHECKLIST.md
