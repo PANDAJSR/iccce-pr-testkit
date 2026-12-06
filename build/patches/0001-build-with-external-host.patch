@@ -1,0 +1,54 @@
+diff --git a/ICC.CE.ENBX.csproj b/ICC.CE.ENBX.csproj
+index adaaa4d..bc8f658 100644
+--- a/ICC.CE.ENBX.csproj
++++ b/ICC.CE.ENBX.csproj
+@@ -10,7 +10,9 @@
+     <LangVersion>latest</LangVersion>
+     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+     <CreateIcpx>true</CreateIcpx>
+-    <UseLocalPluginSdk Condition="'$(UseLocalPluginSdk)' == '' and Exists('..\iccce\InkCanvas.PluginSdk\InkCanvas.PluginSdk.csproj')">true</UseLocalPluginSdk>
++    <IccCeRoot Condition="'$(IccCeRoot)' == ''">$(ICC_CE_PATH)</IccCeRoot>
++    <IccCeRoot Condition="'$(IccCeRoot)' == ''">..\iccce</IccCeRoot>
++    <UseLocalPluginSdk Condition="'$(UseLocalPluginSdk)' == '' and Exists('$(IccCeRoot)\InkCanvas.PluginSdk\InkCanvas.PluginSdk.csproj')">true</UseLocalPluginSdk>
+     <IcpxPackageName>com.pandajsr.icc-ce-enbx.icpx</IcpxPackageName>
+   </PropertyGroup>
+ 
+@@ -23,9 +25,9 @@
+   </ItemGroup>
+ 
+   <ItemGroup Condition="'$(UseLocalPluginSdk)' == 'true'">
+-    <ProjectReference Include="..\iccce\InkCanvas.PluginSdk\InkCanvas.PluginSdk.csproj" Private="false" />
++    <ProjectReference Include="$(IccCeRoot)\InkCanvas.PluginSdk\InkCanvas.PluginSdk.csproj" Private="false" />
+   </ItemGroup>
+-  <Import Project="..\iccce\InkCanvas.PluginSdk\InkCanvas.PluginSdk.targets" Condition="'$(UseLocalPluginSdk)' == 'true'" />
++  <Import Project="$(IccCeRoot)\InkCanvas.PluginSdk\InkCanvas.PluginSdk.targets" Condition="'$(UseLocalPluginSdk)' == 'true'" />
+ 
+   <ItemGroup Condition="Exists('..\WebEasiNote\dist')">
+     <EmbeddedResource Include="..\WebEasiNote\dist\**\*.*">
+diff --git a/scripts/build-bundle.mjs b/scripts/build-bundle.mjs
+index 56d002f..09ffa8f 100644
+--- a/scripts/build-bundle.mjs
++++ b/scripts/build-bundle.mjs
+@@ -33,13 +33,6 @@ async function main() {
+   for (const file of [hostProject, sdkProject, magnifierProject, path.join(webRoot, 'package.json')]) {
+     if (!fs.existsSync(file)) throw new Error(`Required source file not found: ${file}. Check ICC_CE_PATH / WEB_EASINOTE_PATH in .env.`);
+   }
+-  // The plugin project currently imports its SDK and web resources through sibling paths.
+-  // Fail explicitly rather than silently embed assets or an SDK from a different checkout.
+-  for (const [configured, sibling] of [[hostRoot, '../iccce'], [webRoot, '../WebEasiNote']]) {
+-    if (fs.realpathSync(configured).toLowerCase() !== fs.realpathSync(path.resolve(root, sibling)).toLowerCase()) {
+-      throw new Error('Bundle builds require sibling iccce and WebEasiNote repositories, matching ICC.CE.ENBX.csproj references.');
+-    }
+-  }
+   const manifest = readManifest(root);
+   const timestamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..+/, '').replace('T', '-');
+   const name = `ICC-CE-ENBX-${runtime}-${timestamp}`;
+@@ -56,7 +49,7 @@ async function main() {
+     if (!fs.existsSync(path.join(webRoot, 'dist', 'index.html'))) throw new Error('WebEasiNote dist/index.html was not generated.');
+ 
+     logStep(2, 5, 'Building Release plugin with the local host SDK...');
+-    await runCommand('dotnet', ['build', pluginProject, '-c', 'Release', '-p:UseLocalPluginSdk=true'], { cwd: root });
++    await runCommand('dotnet', ['build', pluginProject, '-c', 'Release', '-p:UseLocalPluginSdk=true', `-p:IccCeRoot=${hostRoot}`], { cwd: root });
+     const projectXml = fs.readFileSync(pluginProject, 'utf8');
+     const framework = projectXml.match(/<TargetFramework>([^<]+)<\/TargetFramework>/)?.[1];
+     if (!framework) throw new Error('Plugin TargetFramework not found.');

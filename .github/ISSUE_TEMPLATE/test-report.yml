@@ -1,0 +1,69 @@
+name: 测试报告
+description: 反馈 ICC-CE PR 测试包的结果
+title: "[测试] PR #740 - "
+labels: ["test-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请尽量按测试清单编号填写。失败项附复现步骤、预期、实际和录屏/截图。
+        提交日志前请先检查是否包含不想公开的本地路径或文件名。
+  - type: input
+    id: pr
+    attributes:
+      label: PR / 测试包
+      placeholder: "PR #740 / pr740-db17bfa2"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Windows 版本 / OS build
+      placeholder: "Windows 11 23H2 22631.xxxx"
+    validations:
+      required: true
+  - type: dropdown
+    id: input
+    attributes:
+      label: 输入设备
+      multiple: true
+      options:
+        - 鼠标
+        - 触摸屏
+        - 手写笔
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: 清单结果
+      description: 按编号写“通过 / 失败 / N/A”，失败项在下面展开。
+      placeholder: |
+        A1 通过
+        A2 通过
+        B4 失败：...
+    validations:
+      required: true
+  - type: textarea
+    id: failures
+    attributes:
+      label: 失败项详情
+      placeholder: |
+        编号：B4
+        复现步骤：...
+        预期：...
+        实际：...
+        复现率：必现 / 偶现
+  - type: textarea
+    id: uncovered
+    attributes:
+      label: 未覆盖项及原因
+      placeholder: "例如：没有触摸屏，E1–E4 未测"
+  - type: checkboxes
+    id: attachments
+    attributes:
+      label: 附件
+      options:
+        - label: 已附上 collect-diagnostics.ps1 生成的 zip
+        - label: 已附上录屏或截图
+        - label: 已检查日志，确认不含不想公开的信息
