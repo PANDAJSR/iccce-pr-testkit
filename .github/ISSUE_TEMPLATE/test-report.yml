@@ -1,6 +1,6 @@
 name: 测试报告
 description: 反馈 ICC-CE PR 测试包的结果
-title: "[测试] PR #740 - "
+title: "[测试] "
 labels: ["test-report"]
 body:
   - type: markdown
