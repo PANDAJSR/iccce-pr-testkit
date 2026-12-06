@@ -8,7 +8,9 @@
 
 | PR | 内容 | 宿主提交 | 测试包 |
 | --- | --- | --- | --- |
-| [#740](https://github.com/InkCanvasForClass/community/pull/740) | 演示源接管批注输入与历史 | `db17bfa2` | 见 Release `pr740-db17bfa2` |
+| [#740](https://github.com/InkCanvasForClass/community/pull/740) | 演示源接管批注输入与历史 | `db17bfa2` | [下载](https://github.com/PANDAJSR/iccce-pr-testkit/releases/tag/pr740-db17bfa2) |
+
+每个测试包都由 GitHub Actions 从固定提交重新构建，构建记录在 Release 的 Workflow run 链接中。
 
 ## 测试包包含什么
 
